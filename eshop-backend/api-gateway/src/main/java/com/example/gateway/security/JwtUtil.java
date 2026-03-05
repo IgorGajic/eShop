@@ -62,8 +62,35 @@ public class JwtUtil {
 
     public Boolean validateToken(String token) {
         try {
-            return !isTokenExpired(token);
+            // Parse and verify the token signature
+            Jwts.parser()
+                    .verifyWith(getSigningKey())
+                    .build()
+                    .parseSignedClaims(token);
+
+            // Check token expiration
+            if (isTokenExpired(token)) {
+                return false;
+            }
+
+            return true;
+        } catch (io.jsonwebtoken.security.SignatureException e) {
+            // Token signature is invalid
+            return false;
+        } catch (io.jsonwebtoken.ExpiredJwtException e) {
+            // Token is expired
+            return false;
+        } catch (io.jsonwebtoken.MalformedJwtException e) {
+            // Token format is invalid
+            return false;
+        } catch (io.jsonwebtoken.UnsupportedJwtException e) {
+            // Token is not supported
+            return false;
+        } catch (IllegalArgumentException e) {
+            // Token is empty or null
+            return false;
         } catch (Exception e) {
+            // Any other exception
             return false;
         }
     }

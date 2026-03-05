@@ -13,9 +13,22 @@ public class SecurityConfig {
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
         return http
+                // Disable CSRF as we're using JWT tokens
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
+
+                // Authorization - Only allow specific public endpoints
                 .authorizeExchange(exchange -> exchange
-                        .anyExchange().permitAll() // Let our custom filter handle auth
+                        // Public endpoints - no authentication needed
+                        .pathMatchers("/actuator/health").permitAll()
+                        .pathMatchers("/health").permitAll()
+                        .pathMatchers("/api/auth/register").permitAll()
+                        .pathMatchers("/api/auth/login").permitAll()
+                        // GET requests for products, categories, reviews (read-only)
+                        .pathMatchers("GET", "/api/products/**").permitAll()
+                        .pathMatchers("GET", "/api/categories/**").permitAll()
+                        .pathMatchers("GET", "/api/reviews/**").permitAll()
+                        // All other endpoints require authentication (JWT filter will handle)
+                        .anyExchange().denyAll()
                 )
                 .build();
     }

@@ -114,7 +114,7 @@ management:
         include: health,info,metrics,gateway
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
     gateway:
       enabled: true
 
@@ -141,5 +141,7 @@ logging:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
 
 jwt:
-  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
-  expiration: 86400000 # 24 hours in milliseconds
+  # SECURITY: Never hardcode secret in production. Use environment variable JWT_SECRET
+  # Example: export JWT_SECRET="your-very-secure-base64-encoded-secret-key-min-256-bits"
+  secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+  expiration: 3600000 # 1 hour in milliseconds (reduced from 24 hours for better security)
